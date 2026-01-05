@@ -26,15 +26,15 @@ export class AuthController {
     }
 
     @Post('otp/phone/send-otp')
-    async sendOtp(@Body('phoneNumber') phoneNumber: string) {
+    async sendOtp(@Body('phone') phoneNumber: string) {
         console.log('AuthController: Send OTP request for', phoneNumber);
         return this.authService.sendOtp(phoneNumber);
     }
 
     @Post('auth/verify-pre-login')
-    async verifyPreLogin(@Body() data: { phoneNumber: string; otp: string }) {
-        console.log('AuthController: Verify OTP request for', data.phoneNumber);
-        return this.authService.verifyPreLogin(data.phoneNumber, data.otp);
+    async verifyPreLogin(@Body() data: { phone: string; otp: string }) {
+        console.log('AuthController: Verify OTP request for', data.phone);
+        return this.authService.verifyPreLogin(data.phone, data.otp);
     }
 
     @Post('auth/accept-invite')

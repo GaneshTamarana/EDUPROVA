@@ -1,3 +1,4 @@
+
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 import { encrypt, decrypt, blindIndex } from '../../shared/utils/encryption.util.js';
