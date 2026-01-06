@@ -17,7 +17,6 @@ import {
 } from "lucide-react"
 
 import { ProfileSection } from "./components/ProfileSection"
-import { SecuritySection } from "./components/SecuritySection"
 import { NotificationsSection } from "./components/NotificationsSection"
 import { ChatCommunitySection } from "./components/ChatCommunitySection"
 import { LearningSection } from "./components/LearningSection"
@@ -87,7 +86,6 @@ export default function SettingsPage() {
 
   const sidebarItems = [
     { id: "account", label: "Account Settings", icon: User },
-    { id: "security", label: "Security & Login", icon: Shield },
     { id: "notifications", label: "Notifications", icon: Bell },
     { id: "chat", label: "Chat & Community", icon: MessageSquare },
     { id: "learning", label: "Learning Settings", icon: BookOpen },
@@ -135,7 +133,6 @@ export default function SettingsPage() {
           <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 lg:p-10 min-h-full w-full">
             <div className="space-y-20 w-full text-left">
               <ProfileSection />
-              <SecuritySection />
               <NotificationsSection />
               <ChatCommunitySection />
               <LearningSection />
