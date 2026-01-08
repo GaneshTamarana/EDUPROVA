@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, BookOpen, PenTool, Users, Calendar, Settings } from 'lucide-react';
+import { Home, BookOpen, PenTool, Users, Calendar, Settings, MessageSquare } from 'lucide-react';
 
 export const TeacherSidebar = ({ isCollapsed }: { isCollapsed: boolean }) => {
     const pathname = usePathname();
@@ -23,12 +23,6 @@ export const TeacherSidebar = ({ isCollapsed }: { isCollapsed: boolean }) => {
             isActive: pathname.startsWith('/dashboard/teacher/courses')
         },
         {
-            name: 'Assessments',
-            icon: PenTool,
-            href: '/dashboard/teacher/assessments',
-            isActive: pathname.startsWith('/dashboard/teacher/assessments')
-        },
-        {
             name: 'Students',
             icon: Users,
             href: '/dashboard/teacher/students',
@@ -39,7 +33,26 @@ export const TeacherSidebar = ({ isCollapsed }: { isCollapsed: boolean }) => {
             icon: Calendar,
             href: '/dashboard/teacher/schedule',
             isActive: pathname.startsWith('/dashboard/teacher/schedule')
+        },
+        {
+            name: 'Payments',
+            icon: PenTool,
+            href: '/dashboard/teacher/payments',
+            isActive: pathname.startsWith('/dashboard/teacher/payments')
+        },
+        {
+            name: 'Messages',
+            icon: MessageSquare,
+            href: '/dashboard/messages',
+            isActive: pathname.startsWith('/dashboard/messages')
+        },
+        {
+            name: 'Settings',
+            icon: Settings,
+            href: '/dashboard/settings',
+            isActive: pathname.startsWith('/dashboard/settings')
         }
+        
     ];
 
     return (

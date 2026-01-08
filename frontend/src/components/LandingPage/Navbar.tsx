@@ -100,11 +100,11 @@ const Navbar = () => {
             case "STUDENT":
                 return "/dashboard";
             case "TEACHER":
-                return "/teacher/dashboard";
+                return "/dashboard/teacher";
             case "MONITOR":
-                return "/monitor/dashboard";
+                return "/dashboard/monitor";
             case "ADMIN":
-                return "/admin/dashboard";
+                return "/dashboard/admin";
             default:
                 return "/";
         }

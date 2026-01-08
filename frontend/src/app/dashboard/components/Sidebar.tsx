@@ -59,6 +59,7 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, hideToggle }: {
 
         // Fallback to student/default navigation
         return (
+            // Student Dashboard
             <>
                 <SidebarNav isCollapsed={isCollapsed} pathname={pathname} />
                 {isCollapsed && <div className="h-px w-[80%] bg-slate-200 mb-4 mx-auto" />}
