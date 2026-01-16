@@ -1,6 +1,6 @@
 "use client"
 
-import { CartesianGrid, Line, LineChart, XAxis, Tooltip, ResponsiveContainer } from "recharts"
+import { CartesianGrid, Line, LineChart, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts"
 
 const chartData = [
     { month: "January", students: 186 },
@@ -23,12 +23,19 @@ export function StudentGrowthChart() {
                     <LineChart
                         data={chartData}
                         margin={{
-                            left: 10,
+                            left: -20, // Adjust margin to fit numbers closer
                             right: 10,
                             top: 10,
                             bottom: 0
                         }}
                     >
+                        <defs>
+                            <linearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stopColor="#3b82f6" />
+                                <stop offset="50%" stopColor="#a855f7" />
+                                <stop offset="100%" stopColor="#ec4899" />
+                            </linearGradient>
+                        </defs>
                         <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#e5e7eb" />
                         <XAxis
                             dataKey="month"
@@ -38,16 +45,22 @@ export function StudentGrowthChart() {
                             tickFormatter={(value) => value.slice(0, 3)}
                             style={{ fontSize: '12px', fill: '#6b7280' }}
                         />
+                        <YAxis
+                            tickLine={false}
+                            axisLine={false}
+                            style={{ fontSize: '12px', fill: '#6b7280' }}
+                            tickMargin={10}
+                        />
                         <Tooltip
                             contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                         />
                         <Line
                             dataKey="students"
                             type="natural"
-                            stroke="#2563eb"
-                            strokeWidth={3}
-                            dot={{ fill: '#2563eb', strokeWidth: 2 }}
-                            activeDot={{ r: 6 }}
+                            stroke="url(#lineGradient)"
+                            strokeWidth={4}
+                            dot={false}
+                            activeDot={{ r: 6, fill: "#ec4899" }}
                         />
                     </LineChart>
                 </ResponsiveContainer>

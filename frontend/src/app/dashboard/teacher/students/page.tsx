@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Search, Filter, BookOpen, LayoutGrid, List } from "lucide-react"
+import { Search, Filter, BookOpen, LayoutGrid, List, MessageSquare, MoreVertical } from "lucide-react"
 import {
     Select,
     SelectContent,
@@ -167,52 +167,66 @@ export default function StudentsPage() {
                     ) : (
                         <div className="bg-white border text-card-foreground shadow-sm rounded-xl overflow-hidden border-slate-100">
                             <Table>
-                                <TableHeader className="bg-slate-50/50">
-                                    <TableRow>
-                                        <TableHead className="w-[300px]">Student</TableHead>
-                                        <TableHead>Course</TableHead>
-                                        <TableHead className="w-[200px]">Progress</TableHead>
-                                        <TableHead className="text-right">Status</TableHead>
+                                <TableHeader className="bg-white border-b border-slate-100">
+                                    <TableRow className="hover:bg-transparent">
+                                        <TableHead className="w-[350px] text-[11px] font-bold text-slate-400 uppercase tracking-wider pl-8 h-14">Student Identity</TableHead>
+                                        <TableHead className="text-[11px] font-bold text-slate-400 uppercase tracking-wider h-14">Enrollment</TableHead>
+                                        <TableHead className="w-[300px] text-[11px] font-bold text-slate-400 uppercase tracking-wider h-14">Completion</TableHead>
+                                        <TableHead className="text-[11px] font-bold text-slate-400 uppercase tracking-wider h-14">Status</TableHead>
+                                        <TableHead className="text-right text-[11px] font-bold text-slate-400 uppercase tracking-wider pr-8 h-14">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {filteredStudents.map((student) => (
-                                        <TableRow key={student.id} className="hover:bg-slate-50/50">
-                                            <TableCell>
-                                                <div className="flex items-center gap-3">
-                                                    <div className="relative">
-                                                        <Avatar className="h-9 w-9 border border-slate-100">
-                                                            <AvatarImage src={student.avatar} alt={student.name} />
-                                                            <AvatarFallback className="bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium">
-                                                                {student.name.charAt(0)}
-                                                            </AvatarFallback>
-                                                        </Avatar>
-                                                        {student.isOnline && (
-                                                            <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"></span>
-                                                        )}
-                                                    </div>
-                                                    <div className="flex flex-col">
-                                                        <span className="font-medium text-slate-900">{student.name}</span>
-                                                        <span className="text-xs text-slate-500">{student.email}</span>
+                                        <TableRow key={student.id} className="hover:bg-slate-50 border-b border-slate-50 last:border-0 h-24">
+                                            <TableCell className="pl-8">
+                                                <div className="flex items-center gap-4">
+                                                    <Avatar className="h-12 w-12 rounded-2xl border border-slate-100">
+                                                        <AvatarImage src={student.avatar} alt={student.name} className="object-cover" />
+                                                        <AvatarFallback className="rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 text-slate-600 font-bold">
+                                                            {student.name.charAt(0)}
+                                                        </AvatarFallback>
+                                                    </Avatar>
+                                                    <div className="flex flex-col gap-0.5">
+                                                        <span className="font-bold text-slate-900 text-[15px]">{student.name}</span>
+                                                        <span className="text-xs text-slate-400">{student.email}</span>
                                                     </div>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="font-medium text-slate-700">{student.course}</TableCell>
                                             <TableCell>
-                                                <div className="flex items-center gap-3">
-                                                    <div className="h-2 w-24 bg-slate-100 rounded-full overflow-hidden">
+                                                <span className="font-bold text-slate-700 text-sm">{student.course}</span>
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="flex items-center gap-4 pr-8">
+                                                    <div className="flex-1 h-1.5 bg-slate-50 rounded-full overflow-hidden">
                                                         <div
-                                                            className="h-full bg-indigo-600 rounded-full transition-all duration-500"
+                                                            className="h-full bg-gradient-to-r from-blue-500 to-fuchsia-500 rounded-full"
                                                             style={{ width: `${student.progress}%` }}
                                                         />
                                                     </div>
-                                                    <span className="text-sm font-medium text-slate-600">{student.progress}%</span>
+                                                    <span className="text-sm font-bold text-slate-700 w-8">{student.progress}%</span>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="text-right">
-                                                <Badge variant="outline" className={`font-semibold ${getStatusColor(student.status)}`}>
+                                            <TableCell>
+                                                <Badge
+                                                    variant="secondary"
+                                                    className={`h-7 px-3 text-[10px] font-bold tracking-wide uppercase border-0 ${student.status === 'Completed'
+                                                        ? 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100'
+                                                        : 'bg-blue-50 text-blue-600 hover:bg-blue-100'
+                                                        }`}
+                                                >
                                                     {student.status}
                                                 </Badge>
+                                            </TableCell>
+                                            <TableCell className="text-right pr-8">
+                                                <div className="flex items-center justify-end gap-3">
+                                                    <Button size="icon" variant="ghost" className="h-9 w-9 text-slate-300 hover:text-blue-600 hover:bg-blue-50 rounded-xl">
+                                                        <MessageSquare className="h-5 w-5" />
+                                                    </Button>
+                                                    <Button size="icon" variant="ghost" className="h-9 w-9 text-slate-300 hover:text-slate-600 hover:bg-slate-50 rounded-xl">
+                                                        <MoreVertical className="h-5 w-5" />
+                                                    </Button>
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     ))}

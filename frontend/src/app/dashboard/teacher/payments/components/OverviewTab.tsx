@@ -43,29 +43,33 @@ export const OverviewTab = () => {
                     title="Total Earned"
                     value="₹4,80,000"
                     icon={Wallet}
-                    description="Lifetime earnings"
-                    className=""
+                    trend="12%"
+                    trendDirection="up"
+                    delay={0.1}
                 />
                 <StatsCard
                     title="This Month"
                     value="₹62,500"
                     icon={IndianRupee}
-                    description="Current month earnings"
-                    className=""
+                    trend="5%"
+                    trendDirection="up"
+                    delay={0.2}
                 />
                 <StatsCard
                     title="Course Earnings"
                     value="₹3,90,000"
                     icon={TrendingUp}
-                    description="From course sales"
-                    className=""
+                    trend="8%"
+                    trendDirection="up"
+                    delay={0.3}
                 />
                 <StatsCard
                     title="Mentorship Earnings"
                     value="₹90,000"
                     icon={CreditCard}
-                    description="From 1:1 sessions"
-                    className=""
+                    trend="15%"
+                    trendDirection="up"
+                    delay={0.4}
                 />
             </div>
 

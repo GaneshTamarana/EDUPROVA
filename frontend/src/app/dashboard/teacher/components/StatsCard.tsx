@@ -1,7 +1,7 @@
 "use client"
 
 import React from 'react';
-import { LucideIcon } from 'lucide-react';
+import { LucideIcon, ArrowUp, ArrowDown, ArrowUpRight } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
@@ -19,47 +19,22 @@ export const StatsCard = ({
     title,
     value,
     icon: Icon,
-    description,
+    trend,
+    trendDirection,
     className,
-    variant = "default",
     delay = 0
-}: StatsCardProps) => {
-
-    const variants = {
-        default: {
-            wrapper: "bg-white border-zinc-200",
-            iconBg: "bg-zinc-100",
-            iconColor: "text-zinc-600",
-        },
-        blue: {
-            wrapper: "bg-blue-50 border-blue-100",
-            iconBg: "bg-white",
-            iconColor: "text-blue-600",
-        },
-        purple: {
-            wrapper: "bg-purple-50 border-purple-100",
-            iconBg: "bg-white",
-            iconColor: "text-purple-600",
-        },
-        green: {
-            wrapper: "bg-emerald-50 border-emerald-100",
-            iconBg: "bg-white",
-            iconColor: "text-emerald-600",
-        },
-        orange: {
-            wrapper: "bg-orange-50 border-orange-100",
-            iconBg: "bg-white",
-            iconColor: "text-orange-600",
-        },
-        pink: {
-            wrapper: "bg-pink-50 border-pink-100",
-            iconBg: "bg-white",
-            iconColor: "text-pink-600",
-        }
-    }
-
-    const styles = variants[variant] || variants.default;
-
+}: {
+    title: string;
+    value: string | number;
+    icon: LucideIcon;
+    trend?: string;
+    trendDirection?: 'up' | 'down';
+    className?: string;
+    delay?: number;
+    // Keeping these for backward compatibility if needed, though visual style will change
+    description?: string;
+    variant?: any;
+}) => {
     return (
         <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -67,29 +42,39 @@ export const StatsCard = ({
             transition={{ duration: 0.4, delay: delay, ease: "easeOut" }}
             whileHover={{ y: -5, transition: { duration: 0.2 } }}
             className={cn(
-                "rounded-2xl p-6 shadow-sm border transaction-all cursor-default relative overflow-hidden group",
-                styles.wrapper,
+                "rounded-[32px] p-6 bg-white border border-slate-100 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-300 group cursor-pointer",
                 className
             )}
         >
-            {/* Background Decoration */}
-            <div className="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/50 blur-2xl group-hover:bg-white/80 transition-colors" />
-
-            <div className="flex flex-row items-center justify-between space-y-0 pb-4 relative z-10">
-                <h3 className="text-sm font-semibold text-muted-foreground group-hover:text-slate-900 transition-colors">
-                    {title}
-                </h3>
-                <div className={cn("p-2.5 rounded-xl shadow-sm", styles.iconBg)}>
-                    <Icon className={cn("h-5 w-5", styles.iconColor)} />
+            <div className="flex justify-between items-start mb-8">
+                <div className="p-3.5 bg-slate-50 rounded-2xl group-hover:bg-violet-50 group-hover:scale-110 transition-all duration-300">
+                    <Icon className="w-6 h-6 text-slate-600 group-hover:text-violet-600 transition-colors" />
+                </div>
+                <div className="p-2 rounded-full hover:bg-slate-50 text-slate-300 hover:text-slate-600 transition-colors">
+                    <ArrowUpRight className="w-5 h-5" />
                 </div>
             </div>
-            <div className="relative z-10">
-                <div className="text-2xl font-bold text-slate-900 tracking-tight">{value}</div>
-                {description && (
-                    <p className="text-xs text-muted-foreground mt-1 font-medium">
-                        {description}
-                    </p>
-                )}
+
+            <div className="space-y-2">
+                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">{title}</h3>
+                <div className="flex items-end gap-3">
+                    <span className="text-2xl xl:text-3xl font-bold text-slate-900 tracking-tight">{value}</span>
+                    {trend && (
+                        <div className={cn(
+                            "flex items-center gap-1 text-xs font-bold mb-1.5 px-2 py-0.5 rounded-full select-none",
+                            trendDirection === 'up'
+                                ? "text-emerald-600 bg-emerald-50"
+                                : "text-rose-600 bg-rose-50"
+                        )}>
+                            {trendDirection === 'up' ? (
+                                <ArrowUp className="w-3 h-3" />
+                            ) : (
+                                <ArrowDown className="w-3 h-3" />
+                            )}
+                            {trend}
+                        </div>
+                    )}
+                </div>
             </div>
         </motion.div>
     );
