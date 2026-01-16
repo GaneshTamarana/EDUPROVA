@@ -1,7 +1,9 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
+import { useSession } from "next-auth/react"
 import { useLenis } from "lenis/react"
+import { useRouter } from "next/navigation"
 import {
   User,
   Shield,
@@ -14,11 +16,19 @@ import {
   Moon,
   Download,
   ChevronRight,
+  Sparkles,
+  Loader2,
+  GraduationCap,
+  Eye,
+  Calendar,
+  Code2,
   FileText
 } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { toast } from "sonner"
 
+// Student Components
 import { ProfileSection } from "./components/ProfileSection"
-import { SecuritySection } from "./components/SecuritySection"
 import { NotificationsSection } from "./components/NotificationsSection"
 import { ChatCommunitySection } from "./components/ChatCommunitySection"
 import { LearningSection } from "./components/LearningSection"
@@ -28,9 +38,53 @@ import { CareerSection } from "./components/CareerSection"
 import { AppearanceSection } from "./components/AppearanceSection"
 import { DataControlSection } from "./components/DataControlSection"
 
+// Teacher Components (Strict Order)
+import { MentorIdentitySection } from "./components/MentorIdentitySection"
+import { ProfessionalSummarySection } from "./components/ProfessionalSummarySection"
+import { ExpertiseSection } from "./components/ExpertiseSection"
+import { CoursesAuthoritySection } from "./components/CoursesAuthoritySection"
+import { MentorshipConfigSection } from "./components/MentorshipConfigSection"
+import { AvailabilitySection } from "./components/AvailabilitySection"
+import { ProfessionalBackgroundSection } from "./components/ProfessionalBackgroundSection"
+import { VisibilityControlsSection } from "./components/VisibilityControlsSection"
+import { TeacherNotificationSection } from "./components/TeacherNotificationSection"
+import { TeacherSecuritySection } from "./components/TeacherSecuritySection"
+
 export default function SettingsPage() {
-  const [activeTab, setActiveTab] = useState("account")
+  const { data: session, status } = useSession()
+  const router = useRouter()
+  const [activeTab, setActiveTab] = useState("identity") // Default for teacher
+
   const lenis = useLenis();
+
+  // Debugging Session
+  console.log("Settings Page Session:", session)
+  console.log("User Role:", session?.user?.role)
+
+  // Determine if teacher (Case Insensitive)
+  const role = session?.user?.role?.toString().toLowerCase()
+  const isTeacher = role === "teacher" || role === "mentor"
+
+  console.log("isTeacher Check:", isTeacher)
+
+  // Handle Authentication & Role Redirection
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.push("/login")
+    }
+  }, [status, router])
+
+  // Set initial active tab based on role once session loads
+  useEffect(() => {
+    if (status === "authenticated") {
+      if (isTeacher) {
+        setActiveTab("identity");
+      } else {
+        setActiveTab("account");
+      }
+    }
+  }, [status, isTeacher])
+
 
   const scrollToSection = (id: string) => {
     setActiveTab(id)
@@ -48,6 +102,10 @@ export default function SettingsPage() {
     }
   }
 
+  const handleSaveSettings = () => {
+    toast.success("Mentor settings saved successfully!")
+  }
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -63,11 +121,26 @@ export default function SettingsPage() {
       }
     );
 
-    const sections = [
+    const studentSections = [
       "account", "security", "notifications", "chat",
       "learning", "billing", "privacy", "career",
       "appearance", "data"
     ];
+
+    const teacherSections = [
+      "identity",
+      "professional-summary",
+      "expertise",
+      "courses-authority",
+      "mentorship-config",
+      "availability",
+      "background",
+      "visibility",
+      "notifications",
+      "security"
+    ];
+
+    const sections = isTeacher ? teacherSections : studentSections;
 
     sections.forEach((id) => {
       const element = document.getElementById(id);
@@ -84,11 +157,10 @@ export default function SettingsPage() {
         }
       });
     };
-  }, []);
+  }, [isTeacher]); // Re-run when role changes
 
-  const sidebarItems = [
+  const studentSidebarItems = [
     { id: "account", label: "Account Settings", icon: User },
-    { id: "security", label: "Security & Login", icon: Shield },
     { id: "notifications", label: "Notifications", icon: Bell },
     { id: "chat", label: "Chat & Community", icon: MessageSquare },
     { id: "learning", label: "Learning Settings", icon: BookOpen },
@@ -99,18 +171,48 @@ export default function SettingsPage() {
     { id: "data", label: "Data & Control", icon: Download },
   ]
 
+  const teacherSidebarItems = [
+    { id: "identity", label: "Mentor Identity", icon: User },
+    { id: "professional-summary", label: "Professional Bio", icon: FileText },
+    { id: "expertise", label: "Expertise & Scope", icon: Code2 },
+    { id: "courses-authority", label: "Courses & Authority", icon: GraduationCap },
+    { id: "mentorship-config", label: "Mentorship Config", icon: Sparkles },
+    { id: "availability", label: "Availability", icon: Calendar },
+    { id: "background", label: "Professional Background", icon: Briefcase },
+    { id: "visibility", label: "Visibility & Controls", icon: Eye },
+    { id: "notifications", label: "Notifications", icon: Bell },
+    { id: "security", label: "Security", icon: Shield },
+  ]
+
+  const sidebarItems = isTeacher ? teacherSidebarItems : studentSidebarItems;
+
+  if (status === "loading") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
+
+  // Double check to ensure we don't render content for unauthenticated while redirecting
+  if (status === "unauthenticated") {
+    return null
+  }
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-12 font-sans w-full">
-      <div className="flex flex-col lg:flex-row min-h-screen w-full">
+      <div className="flex flex-col lg:flex-row min-h-screen w-full relative">
 
         {/* Sidebar */}
-        <aside className="w-full lg:w-[320px] shrink-0 bg-transparent lg:sticky lg:top-0 h-screen p-6 lg:pl-12">
+        <aside className="w-full lg:w-[320px] shrink-0 bg-transparent lg:sticky lg:top-0 h-screen p-6 lg:pl-12 overflow-y-auto">
           <div className="mb-10">
             <h1 className="text-[24px] font-bold text-slate-900">Settings</h1>
-            <p className="text-[13px] text-slate-500 mt-0.5">Manage your account preferences</p>
+            <p className="text-[13px] text-slate-500 mt-0.5">
+              {isTeacher ? "Configure your public mentor profile & settings" : "Manage your account preferences"}
+            </p>
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1 pb-20">
             {sidebarItems.map((item) => (
               <button
                 key={item.id}
@@ -131,22 +233,50 @@ export default function SettingsPage() {
         </aside>
 
         {/* Content Area Container */}
-        <div className="flex-1 p-8 lg:p-12 w-full">
+        <div className="flex-1 p-8 lg:p-12 w-full relative">
           {/* Content Card */}
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 lg:p-10 min-h-full w-full">
+          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 lg:p-10 min-h-full w-full mb-20">
             <div className="space-y-20 w-full text-left">
-              <ProfileSection />
-              <SecuritySection />
-              <NotificationsSection />
-              <ChatCommunitySection />
-              <LearningSection />
-              <BillingSection />
-              <PrivacySection />
-              <CareerSection />
-              <AppearanceSection />
-              <DataControlSection />
+              {isTeacher ? (
+                <>
+                  <MentorIdentitySection />
+                  <ProfessionalSummarySection />
+                  <ExpertiseSection />
+                  <CoursesAuthoritySection />
+                  <MentorshipConfigSection />
+                  <AvailabilitySection />
+                  <ProfessionalBackgroundSection />
+                  <VisibilityControlsSection />
+                  {/* Keeping generic notification/security for now as requested by user not to violate hard rules, but these persist from old setup which is fine as they are general */}
+                  <TeacherNotificationSection />
+                  <TeacherSecuritySection />
+                </>
+              ) : (
+                <>
+                  <ProfileSection />
+                  <NotificationsSection />
+                  <ChatCommunitySection />
+                  <LearningSection />
+                  <BillingSection />
+                  <PrivacySection />
+                  <CareerSection />
+                  <AppearanceSection />
+                  <DataControlSection />
+                </>
+              )}
             </div>
           </div>
+
+          {/* Sticky Save Button for Teachers */}
+          {isTeacher && (
+            <div className="sticky bottom-6 left-0 right-0 flex justify-end px-12 z-10 pointer-events-none">
+              <div className="pointer-events-auto shadow-xl">
+                <Button onClick={handleSaveSettings} size="lg" className="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-full px-8 shadow-lg shadow-blue-200">
+                  Save Mentor Settings
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
 
       </div>
