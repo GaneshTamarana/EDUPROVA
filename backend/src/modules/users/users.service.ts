@@ -39,10 +39,35 @@ export class UsersService {
         }
 
         // Handle text fields
+        if (updateData.firstName) user.firstName = updateData.firstName;
+        if (updateData.lastName) user.lastName = updateData.lastName;
         if (updateData.dob) user.dob = updateData.dob;
         if (updateData.gender) user.gender = updateData.gender;
         if (updateData.address) user.address = updateData.address;
         if (updateData.bio) user.bio = updateData.bio;
+        if (updateData.professionalTitle) user.professionalTitle = updateData.professionalTitle;
+        if (updateData.professionalPhilosophy) user.professionalPhilosophy = updateData.professionalPhilosophy;
+        if (updateData.skills) user.skills = updateData.skills;
+        if (updateData.teachingLevels) user.teachingLevels = updateData.teachingLevels;
+        if (updateData.teachingStyle) user.teachingStyle = updateData.teachingStyle;
+        if (updateData.mentorshipTypes) user.mentorshipTypes = updateData.mentorshipTypes;
+        if (updateData.sessionDuration) user.sessionDuration = updateData.sessionDuration;
+        if (updateData.sessionPrice) user.sessionPrice = updateData.sessionPrice;
+        if (updateData.maxStudentsPerSlot) user.maxStudentsPerSlot = updateData.maxStudentsPerSlot;
+        if (updateData.isMentorshipActive !== undefined) user.isMentorshipActive = updateData.isMentorshipActive;
+
+        // Availability
+        if (updateData.timeZone) user.timeZone = updateData.timeZone;
+        if (updateData.availableDays) user.availableDays = updateData.availableDays;
+        if (updateData.acceptWeekendSessions !== undefined) user.acceptWeekendSessions = updateData.acceptWeekendSessions;
+        if (updateData.preferredSlots) user.preferredSlots = updateData.preferredSlots;
+
+        // Professional Background
+        if (updateData.currentDesignation) user.currentDesignation = updateData.currentDesignation;
+        if (updateData.yearsOfExperience) user.yearsOfExperience = updateData.yearsOfExperience;
+        if (updateData.companiesWorkedAt) user.companiesWorkedAt = updateData.companiesWorkedAt;
+        if (updateData.certifications) user.certifications = updateData.certifications;
+        if (updateData.activeSessions) user.activeSessions = updateData.activeSessions;
 
         // Allow updating phone number
         if (updateData.phoneNumber) {
@@ -115,5 +140,60 @@ export class UsersService {
             status: 'active',
             joinedAt: (member as any).createdAt,
         }));
+    }
+
+    async getStudents() {
+        const students = await this.userModel.find({ role: 'STUDENT' })
+            .select('firstName lastName email avatar createdAt address')
+            .sort({ createdAt: -1 });
+
+        return students.map(student => ({
+            id: student._id,
+            name: `${student.firstName} ${student.lastName}`,
+            email: student.email,
+            avatar: student.avatar || '',
+            location: student.address || 'Unknown',
+            status: 'Active', // Default to Active
+            joinedDate: (student as any).createdAt.toISOString().split('T')[0],
+            // Random demo data since we don't have courses module yet
+            enrolledCourses: Math.floor(Math.random() * 5) + 1,
+            progress: Math.floor(Math.random() * 100)
+        }));
+    }
+
+    async getActiveStudentsCount() {
+        // 1. Get current count
+        const currentCount = await this.userModel.countDocuments({ role: 'STUDENT' });
+
+        // 2. Get count from 30 days ago
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+        const pastCount = await this.userModel.countDocuments({
+            role: 'STUDENT',
+            createdAt: { $lt: thirtyDaysAgo }
+        });
+
+        // 3. Calculate growth
+        let growthPercentage = 0;
+        let trendDirection: 'up' | 'down' | 'neutral' = 'neutral';
+
+        if (pastCount > 0) {
+            growthPercentage = ((currentCount - pastCount) / pastCount) * 100;
+        } else if (currentCount > 0) {
+            growthPercentage = 100; // 0 to something is 100% growth (conceptually)
+        }
+
+        if (growthPercentage > 0) {
+            trendDirection = 'up';
+        } else if (growthPercentage < 0) {
+            trendDirection = 'down';
+        }
+
+        return {
+            count: currentCount,
+            growthPercentage: parseFloat(growthPercentage.toFixed(1)),
+            trendDirection
+        };
     }
 }

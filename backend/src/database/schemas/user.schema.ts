@@ -65,6 +65,63 @@ export class User {
 
     @Prop()
     bio?: string;
+
+    @Prop()
+    professionalTitle?: string;
+
+    @Prop()
+    professionalPhilosophy?: string;
+
+    @Prop([String])
+    skills?: string[];
+
+    @Prop({ type: Object })
+    teachingLevels?: Record<string, boolean>;
+
+    @Prop()
+    teachingStyle?: string;
+    @Prop({ type: Object })
+    mentorshipTypes?: Record<string, boolean>;
+
+    @Prop()
+    sessionDuration?: string;
+
+    @Prop()
+    sessionPrice?: number;
+
+    @Prop()
+    maxStudentsPerSlot?: number;
+
+    @Prop({ default: true })
+    isMentorshipActive?: boolean;
+
+    // Availability Fields
+    @Prop({ default: 'Time Zone' }) // Default generic or empty
+    timeZone?: string;
+
+    @Prop([String])
+    availableDays?: string[];
+
+    @Prop({ default: false })
+    acceptWeekendSessions?: boolean;
+
+    @Prop({ type: Object })
+    preferredSlots?: Record<string, boolean>;
+
+    // Professional Background Fields
+    @Prop()
+    currentDesignation?: string;
+
+    @Prop()
+    yearsOfExperience?: string;
+
+    @Prop()
+    companiesWorkedAt?: string;
+
+    @Prop([Object])
+    certifications?: Array<{ id: string; title: string; issuer: string; year: string }>;
+    @Prop([Object])
+    activeSessions?: Array<{ id: string; device: string; location: string; lastActive: string; isCurrent: boolean }>;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

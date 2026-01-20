@@ -39,7 +39,20 @@ export class UsersController {
                     console.log('UsersController: File buffer created, size:', fileBuffer.length);
                 } else {
                     console.log(`UsersController: Found field ${part.fieldname} = ${part.value}`);
-                    updateData[part.fieldname] = part.value;
+                    let value = part.value;
+                    // Attempt to parse JSON for specific fields
+                    if (['skills', 'teachingLevels', 'mentorshipTypes', 'availableDays', 'preferredSlots', 'certifications', 'activeSessions'].includes(part.fieldname)) {
+                        try {
+                            value = JSON.parse(value);
+                        } catch (e) {
+                            console.warn(`Failed to parse JSON for ${part.fieldname}:`, e);
+                        }
+                    } else if (['isMentorshipActive', 'acceptWeekendSessions'].includes(part.fieldname)) {
+                        value = value === 'true';
+                    } else if (['sessionPrice', 'maxStudentsPerSlot'].includes(part.fieldname)) {
+                        value = Number(value);
+                    }
+                    updateData[part.fieldname] = value;
                 }
             }
 
@@ -51,6 +64,16 @@ export class UsersController {
             console.error('UsersController: Error in updateProfile:', error);
             throw error;
         }
+    }
+
+    @Get('list')
+    async getStudents() {
+        return this.usersService.getStudents();
+    }
+
+    @Get('stats/active-students')
+    async getActiveStudentsCount() {
+        return this.usersService.getActiveStudentsCount();
     }
 
     @Get('team-members')

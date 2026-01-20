@@ -8,6 +8,14 @@ import { Calendar } from 'lucide-react'
 
 import { Input } from "@/components/ui/input"
 import { Search, Bell, Plus } from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu"
+import { NotificationsContent } from './components/NotificationsContent'
 
 const TeacherDashboardPage = () => {
   return (
@@ -30,10 +38,19 @@ const TeacherDashboardPage = () => {
             />
           </div>
 
-          <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl border-slate-200 bg-white hover:bg-slate-50 relative shrink-0">
-            <Bell className="h-5 w-5 text-slate-600" />
-            <span className="absolute top-3 right-3 h-2 w-2 bg-red-500 rounded-full border-2 border-white"></span>
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon" className="h-11 w-11 rounded-xl border-slate-200 bg-white hover:bg-slate-50 relative shrink-0">
+                <Bell className="h-5 w-5 text-slate-600" />
+                <span className="absolute top-3 right-3 h-2 w-2 bg-red-500 rounded-full border-2 border-white"></span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-[380px] p-4">
+              <DropdownMenuLabel className="text-xl font-bold text-slate-900 px-0 pb-2">Notifications</DropdownMenuLabel>
+              <DropdownMenuSeparator className="-mx-4 mb-4" />
+              <NotificationsContent />
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <Button className="h-11 px-6 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white shadow-lg shadow-violet-200 transition-all hover:shadow-violet-300 font-medium">
             <Plus className="h-5 w-5 mr-2" />

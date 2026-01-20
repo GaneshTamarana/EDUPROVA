@@ -8,16 +8,45 @@ import {
     Star,
 } from 'lucide-react'
 import { StatsCard } from './StatsCard'
+import { useSession } from 'next-auth/react'
+import apiClient from '@/lib/api-client'
 
 export const TeacherStatsSection = () => {
+    const { data: session, status } = useSession()
+    const [activeStudentsCount, setActiveStudentsCount] = React.useState<string>("...")
+    const [activeStudentsTrend, setActiveStudentsTrend] = React.useState<{ value: string, direction: 'up' | 'down' | 'neutral' }>({ value: "...", direction: 'neutral' })
+
+    React.useEffect(() => {
+        if (status === 'authenticated') {
+            const fetchActiveStudents = async () => {
+                try {
+                    const response = await apiClient.get('/users/stats/active-students');
+                    // Format the number with commas
+                    const formattedCount = response.data.count.toLocaleString();
+                    setActiveStudentsCount(formattedCount);
+                    setActiveStudentsTrend({
+                        value: `${Math.abs(response.data.growthPercentage)}%`,
+                        direction: response.data.trendDirection
+                    });
+                } catch (error) {
+                    console.error("Failed to fetch active students count:", error);
+                    setActiveStudentsCount("0");
+                    setActiveStudentsTrend({ value: "0%", direction: 'neutral' });
+                }
+            };
+
+            fetchActiveStudents();
+        }
+    }, [status, session]);
+
     return (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             <StatsCard
                 title="Active Students"
-                value="1,240"
+                value={activeStudentsCount}
                 icon={Users}
-                trend="12.4%"
-                trendDirection="up"
+                trend={activeStudentsTrend.value}
+                trendDirection={activeStudentsTrend.direction as 'up' | 'down'} // Cast as StatsCard expects specific string literals
                 delay={0.1}
             />
             <StatsCard

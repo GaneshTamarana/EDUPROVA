@@ -106,23 +106,12 @@ export default function SettingsPage() {
     toast.success("Mentor settings saved successfully!")
   }
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveTab(entry.target.id);
-          }
-        });
-      },
-      {
-        rootMargin: "-20% 0px -70% 0px",
-        threshold: 0,
-      }
-    );
+  // Track visible sections to determine active tab based on top-most visible
+  const visibleSections = React.useRef<Set<string>>(new Set());
 
+  useEffect(() => {
     const studentSections = [
-      "account", "security", "notifications", "chat",
+      "account", "notifications", "chat",
       "learning", "billing", "privacy", "career",
       "appearance", "data"
     ];
@@ -136,11 +125,34 @@ export default function SettingsPage() {
       "availability",
       "background",
       "visibility",
-      "notifications",
+      "notifications", // Note: This might overlap with student ID 'notifications' if handled generically, but context is separate
       "security"
     ];
 
     const sections = isTeacher ? teacherSections : studentSections;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            visibleSections.current.add(entry.target.id);
+          } else {
+            visibleSections.current.delete(entry.target.id);
+          }
+        });
+
+        // Find the first section in our ordered list that is currently visible
+        const firstVisible = sections.find(id => visibleSections.current.has(id));
+
+        if (firstVisible) {
+          setActiveTab(firstVisible);
+        }
+      },
+      {
+        rootMargin: "-10% 0px -40% 0px", // Widen the detection window
+        threshold: 0,
+      }
+    );
 
     sections.forEach((id) => {
       const element = document.getElementById(id);
@@ -150,12 +162,8 @@ export default function SettingsPage() {
     });
 
     return () => {
-      sections.forEach((id) => {
-        const element = document.getElementById(id);
-        if (element) {
-          observer.unobserve(element);
-        }
-      });
+      observer.disconnect();
+      visibleSections.current.clear();
     };
   }, [isTeacher]); // Re-run when role changes
 
