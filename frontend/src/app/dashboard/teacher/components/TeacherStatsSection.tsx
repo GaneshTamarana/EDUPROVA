@@ -66,7 +66,7 @@ export const TeacherStatsSection = () => {
                 delay={0.3}
             />
             <StatsCard
-                title="Course Rating"
+                title="Teacher Rating"
                 value="4.8/5"
                 icon={Star}
                 trend="0.4%"
